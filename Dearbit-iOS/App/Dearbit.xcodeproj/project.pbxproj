@@ -1,0 +1,169 @@
+// !$*UTF8*$!
+{
+"archiveVersion" = "1";
+"classes" = {
+
+};
+"objectVersion" = "56";
+"objects" = {
+"000000000000000000000005" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "DearbitApp.swift";
+"sourceTree" = "<group>";
+};
+"000000000000000000000006" = {
+"isa" = "PBXFileReference";
+"explicitFileType" = "wrapper.application";
+"includeInIndex" = "0";
+"path" = "Dearbit.app";
+"sourceTree" = "BUILT_PRODUCTS_DIR";
+};
+"000000000000000000000003" = {
+"isa" = "PBXGroup";
+"children" = ( "000000000000000000000005", "000000000000000000000004" );
+"sourceTree" = "<group>";
+};
+"000000000000000000000004" = {
+"isa" = "PBXGroup";
+"children" = ( "000000000000000000000006" );
+"name" = "Products";
+"sourceTree" = "<group>";
+};
+"000000000000000000000007" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "000000000000000000000005";
+};
+"000000000000000000000008" = {
+"isa" = "PBXBuildFile";
+"productRef" = "00000000000000000000000A";
+};
+"00000000000000000000000B" = {
+"isa" = "XCLocalSwiftPackageReference";
+"relativePath" = "..";
+};
+"00000000000000000000000A" = {
+"isa" = "XCSwiftPackageProductDependency";
+"package" = "00000000000000000000000B";
+"productName" = "DearbitKit";
+};
+"00000000000000000000000C" = {
+"isa" = "PBXSourcesBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ( "000000000000000000000007" );
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"00000000000000000000000D" = {
+"isa" = "PBXFrameworksBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ( "000000000000000000000008" );
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"00000000000000000000000E" = {
+"isa" = "PBXResourcesBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = (  );
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"000000000000000000000002" = {
+"isa" = "PBXNativeTarget";
+"buildConfigurationList" = "000000000000000000000010";
+"buildPhases" = ( "00000000000000000000000C", "00000000000000000000000D", "00000000000000000000000E" );
+"buildRules" = (  );
+"dependencies" = (  );
+"name" = "Dearbit";
+"packageProductDependencies" = ( "00000000000000000000000A" );
+"productName" = "Dearbit";
+"productReference" = "000000000000000000000006";
+"productType" = "com.apple.product-type.application";
+};
+"000000000000000000000001" = {
+"isa" = "PBXProject";
+"attributes" = {
+"BuildIndependentTargetsInParallel" = "YES";
+"LastSwiftUpdateCheck" = "1600";
+"LastUpgradeCheck" = "1600";
+};
+"buildConfigurationList" = "00000000000000000000000F";
+"compatibilityVersion" = "Xcode 14.0";
+"developmentRegion" = "zh-Hans";
+"hasScannedForEncodings" = "0";
+"knownRegions" = ( "zh-Hans", "en", "Base" );
+"mainGroup" = "000000000000000000000003";
+"packageReferences" = ( "00000000000000000000000B" );
+"productRefGroup" = "000000000000000000000004";
+"projectDirPath" = "";
+"projectRoot" = "";
+"targets" = ( "000000000000000000000002" );
+};
+"00000000000000000000000F" = {
+"isa" = "XCConfigurationList";
+"buildConfigurations" = ( "000000000000000000000011", "000000000000000000000012" );
+"defaultConfigurationIsVisible" = "0";
+"defaultConfigurationName" = "Release";
+};
+"000000000000000000000010" = {
+"isa" = "XCConfigurationList";
+"buildConfigurations" = ( "000000000000000000000013", "000000000000000000000014" );
+"defaultConfigurationIsVisible" = "0";
+"defaultConfigurationName" = "Release";
+};
+"000000000000000000000011" = {
+"isa" = "XCBuildConfiguration";
+"name" = "Debug";
+"buildSettings" = {
+"SDKROOT" = "iphoneos";
+"IPHONEOS_DEPLOYMENT_TARGET" = "16.0";
+"CLANG_ENABLE_MODULES" = "YES";
+"SWIFT_VERSION" = "5.0";
+"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+"ENABLE_TESTABILITY" = "YES";
+};
+};
+"000000000000000000000013" = {
+"isa" = "XCBuildConfiguration";
+"name" = "Debug";
+"buildSettings" = {
+"CODE_SIGN_STYLE" = "Automatic";
+"PRODUCT_BUNDLE_IDENTIFIER" = "dev.dearbit.MeowBotDevelopment";
+"PRODUCT_NAME" = "Dearbit";
+"TARGETED_DEVICE_FAMILY" = "1";
+"INFOPLIST_FILE" = "Info.plist";
+"CURRENT_PROJECT_VERSION" = "1";
+"MARKETING_VERSION" = "0.2.0";
+"SWIFT_VERSION" = "5.0";
+"LD_RUNPATH_SEARCH_PATHS" = ( "$(inherited)", "@executable_path/Frameworks" );
+"SUPPORTED_PLATFORMS" = "iphonesimulator iphoneos";
+"SUPPORTS_MACCATALYST" = "NO";
+};
+};
+"000000000000000000000012" = {
+"isa" = "XCBuildConfiguration";
+"name" = "Release";
+"buildSettings" = {
+"SDKROOT" = "iphoneos";
+"IPHONEOS_DEPLOYMENT_TARGET" = "16.0";
+"CLANG_ENABLE_MODULES" = "YES";
+"SWIFT_VERSION" = "5.0";
+};
+};
+"000000000000000000000014" = {
+"isa" = "XCBuildConfiguration";
+"name" = "Release";
+"buildSettings" = {
+"CODE_SIGN_STYLE" = "Automatic";
+"PRODUCT_BUNDLE_IDENTIFIER" = "dev.dearbit.MeowBotDevelopment";
+"PRODUCT_NAME" = "Dearbit";
+"TARGETED_DEVICE_FAMILY" = "1";
+"INFOPLIST_FILE" = "Info.plist";
+"CURRENT_PROJECT_VERSION" = "1";
+"MARKETING_VERSION" = "0.2.0";
+"SWIFT_VERSION" = "5.0";
+"LD_RUNPATH_SEARCH_PATHS" = ( "$(inherited)", "@executable_path/Frameworks" );
+"SUPPORTED_PLATFORMS" = "iphonesimulator iphoneos";
+"SUPPORTS_MACCATALYST" = "NO";
+};
+};
+};
+"rootObject" = "000000000000000000000001";
+}
