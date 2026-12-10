@@ -25,6 +25,18 @@ class NativeGateway(unittest.TestCase):
         self.client=TestClient(bridge(self.key,upstream),headers={"Authorization":"Bearer "+self.key})
         self.addCleanup(self.client.close)
 
+    def test_edited_voice_note_through_gateway(self):
+        raw="外壳从四十改到四十五"
+        payload={"raw":raw,"source":"voice","seconds":11,"request_id":"gateway-paper-01",
+                 "note":{"title":"打样","blocks":[{"kind":"bar","text":"外壳","value":50}]}}
+        saved=self.client.post("/api/letters/compose",json=payload)
+        saved.raise_for_status()
+        base="/api/letters/"+saved.json()["letter"]
+        self.assertEqual(self.client.get(base+"/source").json(),{"raw":raw,"seconds":11})
+        self.assertIn("50%",self.client.get("/api/state").json()["letters"][0]["body"])
+        self.assertEqual(self.client.get(base+"/source",headers={"Authorization":"Bearer invalid"}).status_code,401)
+        self.assertNotEqual(self.client.post("/api/letters/distill",json={"raw":raw}).status_code,403)
+
     def test_shell_to_memory_note_and_print(self):
         msg={"text":"记住：我喜欢短笺","event":"chat","request_id":"native-memory-1"}
         self.client.post("/api/turn",json=msg).raise_for_status()
@@ -32,6 +44,10 @@ class NativeGateway(unittest.TestCase):
         note=self.client.post("/api/turn",json=req).json()
         self.assertEqual(note,self.client.post("/api/turn",json=req).json())
         base="/api/letters/"+note["letter"]
+        self.client.put(base+"/archive",json={"favorite":True,"pinned":True}).raise_for_status()
+        saved=self.client.get("/api/state").json()["letters"][0]
+        self.assertTrue(saved["pinned"] and saved["favorite"])
+        self.assertIn("程序 70%",saved["body"])
         png=self.client.get(base+"/image")
         self.assertEqual(Image.open(io.BytesIO(png.content)).width,384)
         for _ in range(2):

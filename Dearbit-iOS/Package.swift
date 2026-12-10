@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.iOS(.v16)],
     products: [.library(name: "DearbitKit", targets: ["DearbitKit"])],
     targets: [
-        .target(name: "DearbitKit", resources: [.copy("Cats"), .copy("SampleReceipt.png")]),
+        .target(name: "DearbitKit", resources: [.copy("Cats"), .copy("SampleReceipt.png"), .copy("PaperEditor.html")]),
         .testTarget(name: "DearbitKitTests", dependencies: ["DearbitKit"])
     ]
 )

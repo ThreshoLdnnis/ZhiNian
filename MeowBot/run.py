@@ -59,7 +59,7 @@ def open_when_ready(url):
         try:
             with urllib.request.urlopen(url+"/api/state",timeout=.5) as r:
                 if "version" in json.load(r):
-                    webbrowser.open(url)
+                    webbrowser.open(url+"/desk/" if (Path(__file__).resolve().parent.parent/"ui").is_dir() else url)
                     return
         except (OSError,ValueError):
             time.sleep(.25)

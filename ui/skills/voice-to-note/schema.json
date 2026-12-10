@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dearbit.local/schemas/voice-to-note.v0.4.json",
+  "title": "DearbitVoiceToNoteResult",
+  "description": "MeowBot voice-to-note Skill 结构化输出契约，直接对接 render.py 384px 单色位图渲染器",
+  "type": "object",
+  "required": ["title", "layout", "blocks", "cleanups", "source_message_ids"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 14,
+      "description": "短标题，尽量 2–8 个汉字"
+    },
+    "layout": {
+      "type": "string",
+      "enum": ["check", "progress", "cols", "text"],
+      "description": "自动识别或用户切换的主版式"
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "description": "热敏纸内容块（首个块为 title）",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["type", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "const": "title" },
+              "text": { "type": "string", "minLength": 1, "maxLength": 16 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["type", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "const": "text" },
+              "text": { "type": "string", "minLength": 1, "maxLength": 140 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["type", "label", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "const": "progress" },
+              "label": { "type": "string", "minLength": 1, "maxLength": 16 },
+              "value": { "type": "integer", "minimum": 0, "maximum": 100 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["type", "items"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "const": "check" },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "required": ["t", "done"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "t": { "type": "string", "minLength": 1, "maxLength": 40 },
+                    "done": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["type", "left", "right"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "const": "cols" },
+              "left": {
+                "type": "object",
+                "required": ["h", "t"],
+                "additionalProperties": false,
+                "properties": {
+                  "h": { "type": "string", "minLength": 1, "maxLength": 10 },
+                  "t": { "type": "string", "minLength": 1, "maxLength": 80 }
+                }
+              },
+              "right": {
+                "type": "object",
+                "required": ["h", "t"],
+                "additionalProperties": false,
+                "properties": {
+                  "h": { "type": "string", "minLength": 1, "maxLength": 10 },
+                  "t": { "type": "string", "minLength": 1, "maxLength": 80 }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["type", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "const": "stamp" },
+              "text": { "type": "string", "minLength": 1, "maxLength": 6 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["type"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "const": "rule" }
+            }
+          }
+        ]
+      }
+    },
+    "cleanups": {
+      "type": "array",
+      "maxItems": 4,
+      "items": { "type": "string", "maxLength": 28 },
+      "description": "面向用户的极简清洗摘要，如：去掉 4 处口癖、修正 15:30 → 16:00"
+    },
+    "source_message_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "用于信匣原话溯源的消息 ID 列表"
+    }
+  }
+}

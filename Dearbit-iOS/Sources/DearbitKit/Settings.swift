@@ -4,12 +4,23 @@ import SwiftUI
     @ObservedObject private var session: DearbitSession
     @State private var showPairing = false
     @State private var showProfile = false
+    @State private var confirmDisconnect = false
     public init(session: DearbitSession) { self.session = session }
     public var body: some View {
         Form {
             Section("我的伙伴") {
                 Button { showProfile = true } label: {
-                    LabeledContent("名字与相处方式", value: session.state.profile.name)
+                    HStack(spacing: 14) {
+                        Portrait(breed: session.state.profile.breed).frame(width: 56, height: 56)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(session.state.profile.name).font(.system(.title3, design: .serif).weight(.semibold))
+                                .foregroundStyle(.primary)
+                            Text("名字与相处方式").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
                 LabeledContent("对话模式", value: !session.paired ? "样本" : !session.current ? "等待工位" : session.state.model.mode == "deepseek" ? "DeepSeek" : "本地基础模式")
                 if session.paired {
@@ -42,17 +53,22 @@ import SwiftUI
                         LabeledContent("打印目标", value: session.state.device.ready ? "已配置" : "尚未配置")
                         LabeledContent("实体按钮", value: session.state.device.serial)
                     }
-                    Button("解除配对", role: .destructive) { session.disconnect() }.disabled(session.busy)
+                    Button("解除配对", role: .destructive) { confirmDisconnect = true }.disabled(session.busy)
                 }
             }
         }
+        .scrollContentBackground(.hidden).background(Stationery.desktop)
         .navigationTitle("设置")
+        .confirmationDialog("解除与工位的配对？", isPresented: $confirmDisconnect, titleVisibility: .visible) {
+            Button("解除配对", role: .destructive) { session.disconnect() }
+            Button("取消", role: .cancel) {}
+        } message: { Text("工位上的信件和记忆会保留。") }
         .sheet(isPresented: $showPairing) { PairStation(session:session) }
         .sheet(isPresented: $showProfile) { ProfileEditor(session:session, initial:session.state.profile) }
     }
 }
 
-@MainActor private struct PairStation: View {
+@MainActor struct PairStation: View {
     @ObservedObject var session: DearbitSession
     @Environment(\.dismiss) private var dismiss
     @State private var address = ""
@@ -83,25 +99,23 @@ import SwiftUI
     @ObservedObject var session: DearbitSession
     @Environment(\.dismiss) private var dismiss
     @State private var draft: PetProfile
-    @State private var chat: String
-    @State private var paperTimes: String
+    @State private var chat: [TimeSlot]
+    @State private var paperTimes: [TimeSlot]
     @State private var failure = ""
     init(session: DearbitSession, initial: PetProfile) {
         self.session = session
         _draft = State(initialValue: initial)
-        _chat = State(initialValue: initial.chat_times.joined(separator: ", "))
-        _paperTimes = State(initialValue: initial.paper_times.joined(separator: ", "))
+        _chat = State(initialValue: initial.chat_times.map(TimeSlot.init))
+        _paperTimes = State(initialValue: initial.paper_times.map(TimeSlot.init))
     }
     private func validTime(_ s: String) -> Bool {
         s.range(of: #"^([01][0-9]|2[0-3]):[0-5][0-9]$"#, options: .regularExpression) != nil
-    }
-    private func splitTimes(_ s: String) -> [String] {
-        s.split(whereSeparator: { $0 == "," || $0 == "，" || $0.isWhitespace }).map(String.init)
     }
     var body: some View {
         NavigationStack {
             Form {
                 Section("我的伙伴") {
+                    LabeledContent("外观预览") { Portrait(breed: draft.breed).frame(width: 82, height: 82).accessibilityHidden(true) }
                     TextField("名字",text:$draft.name)
                     TextField("它怎么称呼你",text:$draft.address)
                     Picker("猫咪",selection:$draft.breed) {
@@ -116,13 +130,14 @@ import SwiftUI
                     }
                 }
                 if session.paired {
+                    DailySlots(title: "主动聊天", defaults: ["12:15", "16:30", "09:00"], slots: $chat)
+                    DailySlots(title: "自动递纸", defaults: ["17:45", "12:30", "09:15"], slots: $paperTimes)
                     Section {
-                        LabeledContent("聊几句") { TextField("12:20, 17:30",text:$chat).multilineTextAlignment(.trailing) }
-                        LabeledContent("递纸条") { TextField("17:45",text:$paperTimes).multilineTextAlignment(.trailing) }
                         Stepper("每日自动出纸最多 \(draft.paper_limit) 张",value:$draft.paper_limit,in:0...10)
-                        LabeledContent("安静开始") { TextField("22:00",text:$draft.quiet_start).multilineTextAlignment(.trailing) }
-                        LabeledContent("安静结束") { TextField("08:00",text:$draft.quiet_end).multilineTextAlignment(.trailing) }
-                    } header: { Text("主动来找我") } footer: { Text("使用工位时区 " + draft.timezone + "。每项最多三个时刻，留空关闭。") }
+                        WallClockPicker(label: "安静开始", value: $draft.quiet_start)
+                        WallClockPicker(label: "安静结束", value: $draft.quiet_end)
+                    } header: { Text("安静与用纸") }
+                    footer: { Text("按工位时区 " + draft.timezone + " 执行。每类最多三个时刻。") }
                 }
                 if !failure.isEmpty { Text(failure).foregroundStyle(.red) }
             }
@@ -130,7 +145,7 @@ import SwiftUI
             .toolbar {
                 ToolbarItem(placement:.cancellationAction) { Button("取消") { dismiss() } }
                 ToolbarItem(placement:.confirmationAction) { Button("保存") {
-                    draft.chat_times = splitTimes(chat); draft.paper_times = splitTimes(paperTimes)
+                    draft.chat_times = chat.map(\.value); draft.paper_times = paperTimes.map(\.value)
                     let groups = [draft.chat_times,draft.paper_times]
                     guard groups.allSatisfy({ $0.count <= 3 && Set($0).count == $0.count }),
                           (groups.flatMap { $0 } + [draft.quiet_start,draft.quiet_end]).allSatisfy(validTime),

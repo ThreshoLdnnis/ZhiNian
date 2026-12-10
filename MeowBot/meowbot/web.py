@@ -10,7 +10,7 @@ from pydantic import Field
 
 from . import __version__
 from .integrations import calendar_export, digest, email_note, excerpt_blocks
-from .types import Block, Note
+from .types import Block, Note, ComposedLetter
 from .clock import due_timestamp
 from .device import Dispatcher, TiMini
 from .engine import Conflict, Engine
@@ -25,6 +25,19 @@ class CodexInput(Strict):
     summary: str = Field(default="",max_length=320)
 
 
+class PrintAction(Strict):
+    attempt: int = Field(ge=1)
+
+
+class DraftText(Strict):
+    raw: str = Field(min_length=1,max_length=4000)
+
+
+class ArchiveMark(Strict):
+    favorite: bool | None = None
+    pinned: bool | None = None
+
+
 class ModelInput(Strict):
     key: str = Field(default="", max_length=300)
     model: str = Field(default="deepseek-flash", min_length=1, max_length=80, pattern=r"^[a-zA-Z0-9_.-]+$")
@@ -32,6 +45,7 @@ class ModelInput(Strict):
 
 def create_app(folder=None,engine=None,workers=True,port=8765):
     base=Path(__file__).parent/"static"
+    desk = Path(__file__).resolve().parents[2] / "ui"
     if engine is None:
         store=Store(folder or os.getenv("MEOWBOT_DATA") or Path.home()/".dearbit"/"meowbot")
         engine=Engine(store,Model(),TiMini())
@@ -66,6 +80,12 @@ def create_app(folder=None,engine=None,workers=True,port=8765):
         response=await call_next(req)
         response.headers.update({"X-Content-Type-Options":"nosniff","Cache-Control":"no-store",
             "Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"})
+        if req.url.path.startswith("/desk/"):
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
+                "base-uri 'none'; form-action 'self'"
+            )
         return response
 
     @app.exception_handler(RequestValidationError)
@@ -89,13 +109,13 @@ def create_app(folder=None,engine=None,workers=True,port=8765):
         return FileResponse(base/"index.html")
 
     @app.get("/api/state")
-    def state():
-        return store.state()|{"model":engine.model.status(),"device":{"ready":engine.driver.ready,
+    def state(full_archive: bool=False):
+        return store.state(full_archive)|{"model":engine.model.status(),"device":{"ready":engine.driver.ready,
             "target":engine.driver.target,"serial":runtime.serial_status},"workers":runtime.errors.copy(),"version":__version__}
 
     @app.post("/api/turn")
     def turn(data:Turn):
-        return engine.turn("api-"+data.request_id,data.event,data.text)
+        return engine.turn("api-"+data.request_id,data.event,data.text,data.voice_seconds)
 
     @app.put("/api/profile")
     def profile(p:Profile):
@@ -170,6 +190,30 @@ def create_app(folder=None,engine=None,workers=True,port=8765):
         engine.resolve(ident,action=="accept")
         return {"ok":True}
 
+    @app.put("/api/letters/{lid}/archive")
+    def archive(lid:str, flags:ArchiveMark):
+        store.mark_letter(lid, flags.favorite, flags.pinned)
+        return {"ok":True}
+
+    @app.post("/api/letters/distill")
+    def distill(data:DraftText):
+        with store.db() as c:
+            _, memories=store.context(c,data.raw)
+        preferences=[m for m in memories if any(x in m for x in ("短笺","简短","原话","分行","清单"))][:3]
+        return engine.model.distill(data.raw,preferences)
+
+    @app.post("/api/letters/compose")
+    def compose(data:ComposedLetter):
+        return engine.import_note(data.source,"draft-"+data.request_id,data.note,(data.raw,data.seconds))
+
+    @app.get("/api/letters/{lid}/source")
+    def origin(lid:str):
+        with store.db() as c:
+            row=c.execute("SELECT raw,seconds FROM letter_origins WHERE letter=?",(lid,)).fetchone()
+        if not row:
+            raise KeyError("这封旧信没有保存原话")
+        return dict(row)
+
     @app.get("/api/letters/{lid}/image")
     def image(lid:str):
         with store.db() as c:
@@ -183,9 +227,11 @@ def create_app(folder=None,engine=None,workers=True,port=8765):
         return {"state":engine.manual_print(lid)}
 
     @app.post("/api/jobs/{jid}/{action}")
-    def print_resolve(jid:str,action:str):
-        engine.resolve_job(jid,action)
+    def print_resolve(jid:str,action:str,request:PrintAction | None=None):
+        engine.resolve_job(jid,action,request.attempt if request else None)
         return {"ok":True}
 
     app.mount("/static",StaticFiles(directory=base),name="static")
+    if desk.is_dir():
+        app.mount("/desk", StaticFiles(directory=desk, html=True), name="dearbit_desk")
     return app

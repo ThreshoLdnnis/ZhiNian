@@ -41,7 +41,7 @@ def receipt(note, name):
             right=break_lines(b.right,font(20),150)
             lines.extend(("pair",a,z) for a,z in zip_longest(left,right,fillvalue=""))
         elif b.kind=="stamp":
-            lines.append(("stamp",))
+            lines.append(("stamp",b.text))
         else:
             if b.kind=="check":
                 lines.append(("check",))
@@ -77,6 +77,8 @@ def receipt(note, name):
                 draw.rectangle((20,y,20+int(343*row[1]/100),y+10),fill=0)
         elif kind=="stamp":
             draw.line([(22,y+25),(22,y+4),(31,y+10),(44,y+10),(53,y+4),(53,y+25),(46,y+29),(29,y+29),(22,y+25)],fill=0,width=2)
+            if row[1]:
+                draw.text((64,y+3),row[1],font=font(18),fill=0,anchor="lt")
             for x in [31,44]:
                 draw.line((x,y+17,x+3,y+17),fill=0,width=2)
         y+=height(row)

@@ -75,7 +75,16 @@ class Decision(Strict):
     suggestion: Suggestion | None = None
 
 
+class ComposedLetter(Strict):
+    request_id: str = Field(pattern=r"^[A-Za-z0-9_-]{8,96}$")
+    source: Literal["voice","chat","note"]
+    raw: str = Field(min_length=1,max_length=4000)
+    seconds: int = Field(default=0,ge=0,le=86400)
+    note: Note
+
+
 class Turn(Strict):
+    voice_seconds: int = Field(default=0,ge=0,le=86400)
     request_id: str = Field(pattern=r"^[A-Za-z0-9_-]{8,96}$")
     text: str = Field(default="", max_length=2000)
     event: Literal["chat", "letter", "button", "task_done"] = "chat"

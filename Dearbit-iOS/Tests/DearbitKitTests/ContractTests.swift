@@ -2,6 +2,23 @@ import XCTest
 @testable import DearbitKit
 
 final class ContractTests: XCTestCase {
+    func testInboxPaperFilterIncludesDriverReceipt() {
+        let states: [String?] = [nil, "submitted", "unknown", "queued", "confirmed", "expired", "failed", "sending"]
+        for state in states {
+            let letter = Letter(id: "test", title: "进度手记", created: 0, state: state)
+            XCTAssertTrue(InboxFilter.all.includes(letter))
+            XCTAssertEqual(InboxFilter.paper.includes(letter), ["confirmed","submitted"].contains(state ?? ""))
+            XCTAssertEqual(InboxFilter.digital.includes(letter), !InboxFilter.paper.includes(letter))
+        }
+    }
+
+    func testClockPickerPreservesEveryStationMinute() {
+        for minute in 0..<1440 {
+            let value = String(format: "%02d:%02d", minute / 60, minute % 60)
+            XCTAssertEqual(ClockTime.string(ClockTime.date(value)), value)
+        }
+    }
+
     func testUnknownAndSubmittedAreNotConfirmed() {
         let letter = Letter(id:"1", title:"n", created:0, job:"j", state:"submitted")
         XCTAssertFalse(letter.status.contains("已确认"))

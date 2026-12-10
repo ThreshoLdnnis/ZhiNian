@@ -1,0 +1,127 @@
+[
+  {
+    "id": "tc_01_oral_self_correction_and_numbers",
+    "description": "口语填充词清理 + 时间自我修正（三点半→四点）+ 精确尺寸（0.2mm）保真 + 多事项转清单",
+    "input": {
+      "selected_messages": [
+        {
+          "id": "msg_101",
+          "voice_seconds": 14,
+          "text": "呃那个，今天下午三点半，哦不对改四点吧，得把外壳图纸发给打样厂，顺便问一下卡扣能不能加厚零点二，对了今晚回家别忘了买猫粮啊"
+        }
+      ],
+      "memories": ["喜欢短笺，不要长篇大论"]
+    },
+    "expected": {
+      "title": "今天要做的事",
+      "layout": "check",
+      "blocks": [
+        { "type": "title", "text": "今天要做的事" },
+        {
+          "type": "check",
+          "items": [
+            { "t": "16:00 发外壳图纸给打样厂", "done": false },
+            { "t": "问卡扣能否加厚 0.2mm", "done": false },
+            { "t": "回家买猫粮", "done": false }
+          ]
+        }
+      ],
+      "cleanups": ["去掉口语填充词", "修正 15:30 → 16:00", "保留 0.2mm 与原词"]
+    }
+  },
+  {
+    "id": "tc_02_venting_filtered_and_progress_update",
+    "description": "过滤情绪废话 + 百分比修正（40%→45%）+ 自动选进度条版式",
+    "input": {
+      "selected_messages": [
+        {
+          "id": "msg_102",
+          "voice_seconds": 11,
+          "text": "今天真累啊不想说话了，不过汇报一下进度吧，那个外壳差不多干到百分之四十了，哦刚改完一版算四十五吧，程序已经八十了，剩下的明天再弄"
+        }
+      ],
+      "memories": []
+    },
+    "expected": {
+      "title": "进度手记",
+      "layout": "progress",
+      "blocks": [
+        { "type": "title", "text": "进度手记" },
+        { "type": "progress", "label": "外壳", "value": 45 },
+        { "type": "progress", "label": "程序", "value": 80 },
+        { "type": "text", "text": "剩下的明天再弄。" }
+      ],
+      "cleanups": ["过滤情绪铺垫", "修正 外壳 40% → 45%"]
+    }
+  },
+  {
+    "id": "tc_03_two_column_triage",
+    "description": "二分取舍自动排版为左右两栏，并识别句尾成笺意图",
+    "input": {
+      "selected_messages": [
+        {
+          "id": "msg_103",
+          "voice_seconds": 12,
+          "text": "这周事太多了，先把要做和可以放下的分一下吧，要做的就是交图纸和约打样，可以放下的呢，重写首页和换配色先别管了，帮我整理成一张纸"
+        }
+      ],
+      "memories": []
+    },
+    "expected": {
+      "title": "这周的两件事",
+      "layout": "cols",
+      "blocks": [
+        { "type": "title", "text": "这周的两件事" },
+        {
+          "type": "cols",
+          "left": { "h": "要做", "t": "交图纸\n约打样" },
+          "right": { "h": "先放下", "t": "重写首页\n换配色" }
+        }
+      ],
+      "cleanups": ["去掉口癖与结尾指令", "自动整理为左右两栏"]
+    }
+  },
+  {
+    "id": "tc_04_multi_turn_context_merge",
+    "description": "跨轮上下文合并：前文给出基础进度，最新语音只口头更新了其中一项",
+    "input": {
+      "context_messages": [
+        { "id": "msg_201", "text": "目前外壳 30%，程序 70%" }
+      ],
+      "selected_messages": [
+        { "id": "msg_202", "voice_seconds": 5, "text": "哦程序刚调通了，现在算 90% 吧" }
+      ],
+      "memories": []
+    },
+    "expected": {
+      "title": "进度手记",
+      "layout": "progress",
+      "blocks": [
+        { "type": "title", "text": "进度手记" },
+        { "type": "progress", "label": "外壳", "value": 30 },
+        { "type": "progress", "label": "程序", "value": 90 }
+      ],
+      "cleanups": ["结合上文合并进度", "更新 程序 70% → 90%"]
+    }
+  },
+  {
+    "id": "tc_05_single_time_reminder",
+    "description": "单一提醒保留温度，配印章块",
+    "input": {
+      "selected_messages": [
+        { "id": "msg_301", "voice_seconds": 7, "text": "那个，下午五点半记得给妈妈回个电话，她上次说想听我讲新工作" }
+      ],
+      "memories": []
+    },
+    "expected": {
+      "title": "一张提醒",
+      "layout": "text",
+      "blocks": [
+        { "type": "title", "text": "一张提醒" },
+        { "type": "text", "text": "17:30 给妈妈回电话。\n她上次说想听你讲新工作。" },
+        { "type": "stamp", "text": "别忘" }
+      ],
+      "cleanups": ["去掉口语词“那个”", "转换时间 17:30"]
+    }
+  }
+]

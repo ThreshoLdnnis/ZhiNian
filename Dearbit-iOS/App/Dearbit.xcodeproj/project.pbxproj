@@ -2,7 +2,6 @@
 {
 "archiveVersion" = "1";
 "classes" = {
-
 };
 "objectVersion" = "56";
 "objects" = {
@@ -21,12 +20,12 @@
 };
 "000000000000000000000003" = {
 "isa" = "PBXGroup";
-"children" = ( "000000000000000000000005", "000000000000000000000004" );
+"children" = ( "000000000000000000000005", "000000000000000000000004", "000000000000000000000064", "000000000000000000000065", "000000000000000000000066", "000000000000000000000067" );
 "sourceTree" = "<group>";
 };
 "000000000000000000000004" = {
 "isa" = "PBXGroup";
-"children" = ( "000000000000000000000006" );
+"children" = ( "000000000000000000000006", "000000000000000000000068" );
 "name" = "Products";
 "sourceTree" = "<group>";
 };
@@ -68,9 +67,9 @@
 "000000000000000000000002" = {
 "isa" = "PBXNativeTarget";
 "buildConfigurationList" = "000000000000000000000010";
-"buildPhases" = ( "00000000000000000000000C", "00000000000000000000000D", "00000000000000000000000E" );
+"buildPhases" = ( "00000000000000000000000C", "00000000000000000000000D", "00000000000000000000000E", "000000000000000000000075" );
 "buildRules" = (  );
-"dependencies" = (  );
+"dependencies" = ( "000000000000000000000073" );
 "name" = "Dearbit";
 "packageProductDependencies" = ( "00000000000000000000000A" );
 "productName" = "Dearbit";
@@ -83,6 +82,22 @@
 "BuildIndependentTargetsInParallel" = "YES";
 "LastSwiftUpdateCheck" = "1600";
 "LastUpgradeCheck" = "1600";
+"TargetAttributes" = {
+"000000000000000000000002" = {
+"SystemCapabilities" = {
+"com.apple.ApplicationGroups.iOS" = {
+"enabled" = "1";
+};
+};
+};
+"000000000000000000000071" = {
+"SystemCapabilities" = {
+"com.apple.ApplicationGroups.iOS" = {
+"enabled" = "1";
+};
+};
+};
+};
 };
 "buildConfigurationList" = "00000000000000000000000F";
 "compatibilityVersion" = "Xcode 14.0";
@@ -94,7 +109,7 @@
 "productRefGroup" = "000000000000000000000004";
 "projectDirPath" = "";
 "projectRoot" = "";
-"targets" = ( "000000000000000000000002" );
+"targets" = ( "000000000000000000000002", "000000000000000000000071" );
 };
 "00000000000000000000000F" = {
 "isa" = "XCConfigurationList";
@@ -118,6 +133,8 @@
 "SWIFT_VERSION" = "5.0";
 "SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
 "ENABLE_TESTABILITY" = "YES";
+"DEARBIT_APP_GROUP" = "group.dev.dearbit.paper";
+"DEARBIT_APP_ID" = "dev.dearbit.MeowBotDevelopment";
 };
 };
 "000000000000000000000013" = {
@@ -125,16 +142,17 @@
 "name" = "Debug";
 "buildSettings" = {
 "CODE_SIGN_STYLE" = "Automatic";
-"PRODUCT_BUNDLE_IDENTIFIER" = "dev.dearbit.MeowBotDevelopment";
+"PRODUCT_BUNDLE_IDENTIFIER" = "$(DEARBIT_APP_ID)";
 "PRODUCT_NAME" = "Dearbit";
 "TARGETED_DEVICE_FAMILY" = "1";
 "INFOPLIST_FILE" = "Info.plist";
-"CURRENT_PROJECT_VERSION" = "1";
-"MARKETING_VERSION" = "0.2.0";
+"CURRENT_PROJECT_VERSION" = "3";
+"MARKETING_VERSION" = "0.4.0";
 "SWIFT_VERSION" = "5.0";
 "LD_RUNPATH_SEARCH_PATHS" = ( "$(inherited)", "@executable_path/Frameworks" );
 "SUPPORTED_PLATFORMS" = "iphonesimulator iphoneos";
 "SUPPORTS_MACCATALYST" = "NO";
+"CODE_SIGN_ENTITLEMENTS" = "Archive.entitlements";
 };
 };
 "000000000000000000000012" = {
@@ -145,6 +163,8 @@
 "IPHONEOS_DEPLOYMENT_TARGET" = "16.0";
 "CLANG_ENABLE_MODULES" = "YES";
 "SWIFT_VERSION" = "5.0";
+"DEARBIT_APP_GROUP" = "group.dev.dearbit.paper";
+"DEARBIT_APP_ID" = "dev.dearbit.MeowBotDevelopment";
 };
 };
 "000000000000000000000014" = {
@@ -152,17 +172,160 @@
 "name" = "Release";
 "buildSettings" = {
 "CODE_SIGN_STYLE" = "Automatic";
-"PRODUCT_BUNDLE_IDENTIFIER" = "dev.dearbit.MeowBotDevelopment";
+"PRODUCT_BUNDLE_IDENTIFIER" = "$(DEARBIT_APP_ID)";
 "PRODUCT_NAME" = "Dearbit";
 "TARGETED_DEVICE_FAMILY" = "1";
 "INFOPLIST_FILE" = "Info.plist";
-"CURRENT_PROJECT_VERSION" = "1";
-"MARKETING_VERSION" = "0.2.0";
+"CURRENT_PROJECT_VERSION" = "3";
+"MARKETING_VERSION" = "0.4.0";
 "SWIFT_VERSION" = "5.0";
 "LD_RUNPATH_SEARCH_PATHS" = ( "$(inherited)", "@executable_path/Frameworks" );
 "SUPPORTED_PLATFORMS" = "iphonesimulator iphoneos";
 "SUPPORTS_MACCATALYST" = "NO";
+"CODE_SIGN_ENTITLEMENTS" = "Archive.entitlements";
 };
+};
+"000000000000000000000064" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "../Sources/DearbitKit/WidgetSlip.swift";
+"sourceTree" = "<group>";
+};
+"000000000000000000000065" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "Widget/DearbitPaper.swift";
+"sourceTree" = "<group>";
+};
+"000000000000000000000066" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "text.plist.xml";
+"path" = "Widget/Info.plist";
+"sourceTree" = "<group>";
+};
+"000000000000000000000067" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "text.plist.entitlements";
+"path" = "Archive.entitlements";
+"sourceTree" = "<group>";
+};
+"000000000000000000000068" = {
+"isa" = "PBXFileReference";
+"explicitFileType" = "wrapper.app-extension";
+"includeInIndex" = "0";
+"path" = "DearbitPaper.appex";
+"sourceTree" = "BUILT_PRODUCTS_DIR";
+};
+"000000000000000000000069" = {
+"isa" = "XCBuildConfiguration";
+"name" = "Debug";
+"buildSettings" = {
+"CODE_SIGN_STYLE" = "Automatic";
+"PRODUCT_BUNDLE_IDENTIFIER" = "$(DEARBIT_APP_ID).paper";
+"PRODUCT_NAME" = "DearbitPaper";
+"TARGETED_DEVICE_FAMILY" = "1";
+"INFOPLIST_FILE" = "Widget/Info.plist";
+"CURRENT_PROJECT_VERSION" = "3";
+"MARKETING_VERSION" = "0.4.0";
+"SWIFT_VERSION" = "5.0";
+"LD_RUNPATH_SEARCH_PATHS" = ( "$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks" );
+"SUPPORTED_PLATFORMS" = "iphonesimulator iphoneos";
+"SUPPORTS_MACCATALYST" = "NO";
+"CODE_SIGN_ENTITLEMENTS" = "Archive.entitlements";
+"APPLICATION_EXTENSION_API_ONLY" = "YES";
+"SKIP_INSTALL" = "YES";
+};
+};
+"00000000000000000000006A" = {
+"isa" = "XCBuildConfiguration";
+"name" = "Release";
+"buildSettings" = {
+"CODE_SIGN_STYLE" = "Automatic";
+"PRODUCT_BUNDLE_IDENTIFIER" = "$(DEARBIT_APP_ID).paper";
+"PRODUCT_NAME" = "DearbitPaper";
+"TARGETED_DEVICE_FAMILY" = "1";
+"INFOPLIST_FILE" = "Widget/Info.plist";
+"CURRENT_PROJECT_VERSION" = "3";
+"MARKETING_VERSION" = "0.4.0";
+"SWIFT_VERSION" = "5.0";
+"LD_RUNPATH_SEARCH_PATHS" = ( "$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks" );
+"SUPPORTED_PLATFORMS" = "iphonesimulator iphoneos";
+"SUPPORTS_MACCATALYST" = "NO";
+"CODE_SIGN_ENTITLEMENTS" = "Archive.entitlements";
+"APPLICATION_EXTENSION_API_ONLY" = "YES";
+"SKIP_INSTALL" = "YES";
+};
+};
+"00000000000000000000006B" = {
+"isa" = "XCConfigurationList";
+"buildConfigurations" = ( "000000000000000000000069", "00000000000000000000006A" );
+"defaultConfigurationIsVisible" = "0";
+"defaultConfigurationName" = "Release";
+};
+"00000000000000000000006C" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "000000000000000000000065";
+};
+"00000000000000000000006D" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "000000000000000000000064";
+};
+"00000000000000000000006E" = {
+"isa" = "PBXSourcesBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ( "00000000000000000000006C", "00000000000000000000006D" );
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"00000000000000000000006F" = {
+"isa" = "PBXFrameworksBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = (  );
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"000000000000000000000070" = {
+"isa" = "PBXResourcesBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = (  );
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"000000000000000000000071" = {
+"isa" = "PBXNativeTarget";
+"name" = "DearbitPaper";
+"productName" = "DearbitPaper";
+"buildConfigurationList" = "00000000000000000000006B";
+"buildPhases" = ( "00000000000000000000006E", "00000000000000000000006F", "000000000000000000000070" );
+"buildRules" = (  );
+"dependencies" = (  );
+"productReference" = "000000000000000000000068";
+"productType" = "com.apple.product-type.app-extension";
+};
+"000000000000000000000072" = {
+"isa" = "PBXContainerItemProxy";
+"containerPortal" = "000000000000000000000001";
+"proxyType" = "1";
+"remoteGlobalIDString" = "000000000000000000000071";
+"remoteInfo" = "DearbitPaper";
+};
+"000000000000000000000073" = {
+"isa" = "PBXTargetDependency";
+"target" = "000000000000000000000071";
+"targetProxy" = "000000000000000000000072";
+};
+"000000000000000000000074" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "000000000000000000000068";
+"settings" = {
+"ATTRIBUTES" = ( "RemoveHeadersOnCopy" );
+};
+};
+"000000000000000000000075" = {
+"isa" = "PBXCopyFilesBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ( "000000000000000000000074" );
+"runOnlyForDeploymentPostprocessing" = "0";
+"name" = "Embed App Extensions";
+"dstPath" = "";
+"dstSubfolderSpec" = "13";
 };
 };
 "rootObject" = "000000000000000000000001";

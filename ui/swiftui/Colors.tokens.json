@@ -1,0 +1,35 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "meta": {
+    "product": "纸念 · Dearbit",
+    "version": "0.3",
+    "tone": "纸张的温度 / 墨的克制 / 灰绿的安静"
+  },
+  "color": {
+    "paperBackground": { "light": "#F4F1EA", "dark": "#121210" },
+    "groupedBackground": { "light": "#ECE8DF", "dark": "#0B0B0A" },
+    "cardSurface": { "light": "#FFFDF8", "dark": "#1D1C1A" },
+    "cardSurfaceElevated": { "light": "#F8F5EE", "dark": "#262522" },
+    "inkPrimary": { "light": "#1E1D1A", "dark": "#F0EDE6" },
+    "inkSecondary": { "light": "#6B675F", "dark": "#A8A398" },
+    "inkTertiary": { "light": "#A39E93", "dark": "#6E6A62" },
+    "sageAccent": { "light": "#5F7D6A", "dark": "#8FAE98" },
+    "sageAccentOn": { "light": "#FFFFFF", "dark": "#10140F" },
+    "sageSoft": { "light": "#E2E9E1", "dark": "#23302A" },
+    "warn": { "light": "#B4823A", "dark": "#D8A85E" },
+    "warnSoft": { "light": "#F3E8D6", "dark": "#3A2F1E" },
+    "danger": { "light": "#B9554A", "dark": "#E07B6E" },
+    "dangerSoft": { "light": "#F4E0DC", "dark": "#3C2220" },
+    "receiptPaper": { "light": "#FCFBF7", "dark": "#EFEDE6" },
+    "receiptInk": { "light": "#141414", "dark": "#141414" }
+  },
+  "motion": {
+    "sheet": { "css": "cubic-bezier(0.32, 0.72, 0, 1)", "swiftUI": "spring(response: 0.48, dampingFraction: 0.90)" },
+    "tactile": { "css": "cubic-bezier(0.34, 1.56, 0.64, 1)", "swiftUI": "spring(response: 0.42, dampingFraction: 0.72)" },
+    "breathe": { "durationSeconds": 4.2, "reduceMotionFallback": "disabled" }
+  },
+  "receipt": {
+    "bitmapWidthPx": 384,
+    "maxContentBlocks": 8
+  }
+}

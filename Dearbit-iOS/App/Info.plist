@@ -40,5 +40,22 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>dearbit</string>
+			</array>
+			<key>CFBundleURLName</key>
+			<string>纸念信件</string>
+		</dict>
+	</array>
+	<key>DearbitGroup</key>
+	<string>$(DEARBIT_APP_GROUP)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>在你点麦克风时，把口述的内容整理为便笺。</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>把口述转为可校对的文字。支持时使用设备上的语音识别。</string>
 </dict>
 </plist>

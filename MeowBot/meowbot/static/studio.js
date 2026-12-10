@@ -17,9 +17,9 @@ const states = {
   digital: "电子原件",
   queued: "等待发送",
   sending: "发送中",
-  submitted: "驱动已接受 · 待看纸",
+  submitted: "已送出",
   confirmed: "已确认出纸",
-  unknown: "出纸状态待核对",
+  unknown: "发送中断，请检查实物，避免重印",
   failed: "未能启动发送",
   expired: "已过发送时间"
 };
@@ -202,17 +202,16 @@ function draw() {
       await api("letters/" + l.id + "/print", "POST");
       await refresh();
     }));
-    if (["submitted", "unknown"].includes(l.state)) a.append(button("看到了出纸", async () => {
-      await api("jobs/" + l.job + "/confirm", "POST");
+    if (l.state === "unknown") a.append(button("纸已经出来了", async () => {
+      await api("jobs/" + l.job + "/confirm", "POST", {attempt:l.attempt});
       await refresh();
     }));
-    if (["submitted", "unknown", "failed", "expired"].includes(l.state)) a.append(button("重新发送", async () => {
-      if (!confirm("请先检查出纸口。重发可能多打一张，仍要发送吗？")) return;
-      await api("jobs/" + l.job + "/retry", "POST");
+    if (data.device.ready && ["confirmed", "submitted", "unknown", "failed", "expired"].includes(l.state)) a.append(button(["submitted","confirmed"].includes(l.state)?"没出纸？重新发送":l.state==="unknown"?"确认没出纸，重新发送":"重新发送", async () => {
+      await api("jobs/" + l.job + "/retry", "POST", {attempt:l.attempt});
       await refresh();
     }));
     n.append(f, elem("strong", l.title), elem("small", when(l.created) + " · " + states[l.state || "digital"]));
-    if (l.detail) n.append(elem("small", l.detail));
+    if (l.detail && l.state !== "submitted") n.append(elem("small", l.detail));
     n.append(a);
     all.append(n);
   }

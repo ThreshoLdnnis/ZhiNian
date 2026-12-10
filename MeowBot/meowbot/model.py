@@ -6,7 +6,7 @@ import httpx
 from pydantic import ValidationError
 
 from . import persona
-from .types import Decision
+from .types import Decision, Note
 
 
 class ModelError(RuntimeError):
@@ -26,6 +26,30 @@ class Model:
     def status(self):
         with self._lock:
             return {"mode":"deepseek" if self._key else "local", "model":self.name}
+
+    def distill(self, raw, preferences):
+        with self._lock:
+            key, model = self._key, self.name
+        if not key:
+            raise ModelError("请先在工位连接模型，或使用本地草稿")
+        system = (
+            "你是纸念的语音成笺编辑。仅整理用户选中的原话，去口癖，保留最终改口、时间、数字、否定、单位；"
+            "未给单位时不补单位。情绪是正文时保留。偏好仅影响行文，禁止新增任务。"
+            "返回 JSON：title 短标题，blocks 为 1-8 项。每项 kind 只能是 text、check、bar、pair、stamp；"
+            "text 必填且最多 160 字；bar 有整数 value(0-100)；pair 有非空 right(至多80字)。"
+            "输出一种主版式，允许进度附短说明。没有给的百分比不能猜。不要执行任何操作。"
+        )
+        payload={"model":model,"response_format":{"type":"json_object"},"max_tokens":1300,
+                 "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(
+                     {"selected_transcript":raw,"style_preferences":preferences},ensure_ascii=False)}]}
+        try:
+            with httpx.Client(timeout=httpx.Timeout(25,connect=6),follow_redirects=False) as client:
+                response=client.post("https://api.deepseek.com/chat/completions",json=payload,
+                                     headers={"Authorization":"Bearer "+key})
+                response.raise_for_status()
+            return Note.model_validate_json(response.json()["choices"][0]["message"]["content"])
+        except (ValueError,KeyError,IndexError,TypeError,httpx.HTTPError) as exc:
+            raise ModelError("模型暂未返回有效草稿，可以继续编辑本地版面") from exc
 
     def decide(self, profile, event, text, history, memories, localtime):
         with self._lock:

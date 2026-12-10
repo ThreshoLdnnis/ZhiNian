@@ -15,6 +15,13 @@ struct PetProfile: Codable, Equatable {
 
 struct ChatLine: Codable, Identifiable {
     var id: Int
+    var requestsDraft: Bool {
+        guard role == "user" else { return false }
+        let declined = text.range(of: #"(不要|不用|别)\s*(帮我)?(整理|记成|打印|写成)"#,options:.regularExpression) != nil
+        let asked = text.range(of: #"(整理成|写成|记成|记张)(一张|一份)?(纸条|便笺|便签|清单|纸)[吧啊呀。！!\s]*$"#,options:.regularExpression) != nil
+        return asked && !declined
+    }
+    var voice_seconds: Int?
     var role: String
     var text: String
 }
@@ -39,12 +46,17 @@ struct Letter: Codable, Identifiable {
     var job: String?
     var state: String?
     var detail: String?
+    var body: String?
+    var favorite: Bool?
+    var pinned: Bool?
+    var source_seconds: Int?
+    var attempt: Int?
     var status: String {
         switch state {
         case nil: return "电子原件"
         case "queued": return "等待发送"
         case "sending": return "正在发送"
-        case "submitted": return "驱动已接收，待确认出纸"
+        case "submitted": return "已送出"
         case "confirmed": return "已确认出纸"
         case "unknown": return "请检查实物"
         case "expired": return "已过发送时段"

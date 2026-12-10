@@ -127,6 +127,19 @@ class Suite(unittest.TestCase):
         l=self.store.state()["letters"][0]
         self.agent.resolve_job(l["job"],"confirm")
         self.assertEqual(self.store.state()["letters"][0]["state"],"confirmed")
+    def test_stale_duplicate_reprint_after_driver_receipt(self):
+        self.driver.outcome=("submitted","receipt")
+        self.turn(event="button")
+        self.dispatch.once()
+        first=self.store.state()["letters"][0]
+        self.assertEqual(first["detail"],"打印驱动已接收小票")
+        self.agent.resolve_job(first["job"],"retry",first["attempt"])
+        self.dispatch.once()
+        with self.assertRaises(Conflict):
+            self.agent.resolve_job(first["job"],"retry",first["attempt"])
+        self.assertFalse(self.dispatch.once())
+        self.assertEqual(len(self.driver.calls),2)
+
     def test_driver_not_configured(self):
         self.driver.ready=False
         r=self.turn(event="button")

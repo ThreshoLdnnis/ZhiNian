@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN" data-runtime="station">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes" />
+<meta name="theme-color" content="#F4F1EA" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<title>纸念 · Dearbit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235F7D6A'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFDF8' font-family='serif' font-size='34' font-weight='600'%3E%E7%BA%B8%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="stage">
+  <aside class="intro">
+    <div class="intro-mark">纸念<span>Dearbit.</span></div>
+    <p class="intro-lede">一只会写信的猫，和一台把信递到手边的打印机。</p>
+    <ul class="intro-tips"><li>轻点小猫，它会抬爪回应。</li><li>点麦克风，试试带改口的口语示例。</li><li>在纸面改字，再决定保存或打印。</li><li>信匣支持全文搜索、收藏、置顶和小组件预览。</li></ul>
+    <p class="intro-foot">iPhone 15 Pro · 393 × 852 pt · MeowBot 联调版 0.4</p>
+  </aside>
+
+  <div class="device" id="device">
+    <div class="screen" id="screen">
+      <div class="statusbar" id="statusbar">
+        <span class="sb-time" id="sbTime">9:41</span>
+        <span class="sb-icons">
+          <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.2-1.2A10.4 10.4 0 0 0 8 .5 10.4 10.4 0 0 0 .6 3.5l1.2 1.2A8.7 8.7 0 0 1 8 2.2Zm0 3.4c1.5 0 2.9.6 3.9 1.6l1.2-1.2A7.2 7.2 0 0 0 8 3.9a7.2 7.2 0 0 0-5.1 2.1l1.2 1.2c1-1 2.4-1.6 3.9-1.6Zm0 3.4c.6 0 1.2.2 1.6.7L8 11.4 6.4 9.7c.4-.5 1-.7 1.6-.7Z"/></svg>
+          <span class="sb-batt"><i></i></span>
+        </span>
+      </div>
+      <div class="island" id="island"><div class="island-inner" id="islandInner"></div></div>
+
+      <div class="app" id="app">
+        <section class="page active" id="page-home" data-page="home"></section>
+        <section class="page" id="page-letters" data-page="letters"></section>
+        <section class="page" id="page-settings" data-page="settings"></section>
+        <nav class="tabbar" id="tabbar"></nav>
+      </div>
+
+      <div class="push-layer" id="pushLayer"></div>
+      <div class="overlay-layer" id="overlayLayer"></div>
+      <div class="sheet-layer" id="sheetLayer"></div>
+      <div class="hud" id="hud"></div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</div>
+<script src="persona-lines.js"></script>
+<script src="pocket.js"></script>
+<script src="voice-contract.js"></script>
+<script src="agent.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

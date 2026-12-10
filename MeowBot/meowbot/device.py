@@ -36,7 +36,7 @@ class TiMini:
                 return "unknown","发送中断，纸张状态不明，请查看设备"
         if p.returncode:
             return "unknown","驱动未成功退出，可能已部分出纸，请查看设备"
-        return "submitted","驱动已接受，等待用户确认出纸"
+        return "submitted","打印驱动已接收小票"
 
 
 def quota(c, profile, now):

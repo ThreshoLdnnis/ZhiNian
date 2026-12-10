@@ -41,9 +41,9 @@ class Engine:
             return json.loads(row[1])
         return None
 
-    def turn(self,key,event,text=""):
+    def turn(self,key,event,text="",voice_seconds=0):
         text=text.strip()
-        sig=fingerprint(event,text)
+        sig=fingerprint(event,text,voice_seconds) if voice_seconds else fingerprint(event,text)
         urgent=event=="chat" and text.rstrip("。！! ") in PAUSE_COMMANDS
         with nullcontext() if urgent else self.turn_lock:
             now=self.clock()
@@ -65,7 +65,7 @@ class Engine:
                     return existing
                 found=self.command(c,text,p,now) if event=="chat" else None
                 if found is not None:
-                    self.store.say(c,"user",text,"tool",now)
+                    self.store.say(c,"user",text,"tool",now,voice_seconds)
                     self.store.say(c,"assistant",found,"tool",now)
                     return self.finish(c,key,sig,{"reply":found,"state":"done"},now,"tool")
             if event=="chat" and re.match(r"^(?:请帮我|帮我|请|给我)?打印(?!机|纸多少钱|功能|设置)",text) and not re.search(r"[?？]|吗[。！]?$",text):
@@ -85,12 +85,13 @@ class Engine:
                     return self.finish(c,key,sig,{"state":"skipped"},now,"policy")
                 response={"reply":result.reply,"state":"digital"}
                 if raw_event=="chat" or (raw_event=="letter" and text):
-                    self.store.say(c,"user",text,raw_event,now)
+                    self.store.say(c,"user",text,raw_event,now,voice_seconds)
                 if result.suggestion and event=="chat":
                     self.propose(c,result.suggestion,response,now)
                 if png:
                     lid=uuid.uuid4().hex
                     c.execute("INSERT INTO letters VALUES (?,?,?,?,?)",(lid,result.note.title,png,event,now))
+                    self.store.index_note(c,lid,result.note)
                     response["letter"]=lid
                     if event in ("button","auto_paper") or (event=="letter" and raw_event=="chat"):
                         response["state"]=queue(c,self.store,self.driver,lid,event,now,slot=key if event=="auto_paper" else None)
@@ -201,9 +202,9 @@ class Engine:
         for event,key in slots(self.clock(),p):
             self.turn(key,event)
 
-    def import_note(self,source,ident,note):
+    def import_note(self,source,ident,note,origin=None):
         key=source+"-"+ident
-        sig=fingerprint(source,note.model_dump())
+        sig=fingerprint(source,note.model_dump(),origin) if origin else fingerprint(source,note.model_dump())
         with self.store.db(True) as c:
             existing=self.cached(c,key,sig)
             if existing is not None:
@@ -212,6 +213,9 @@ class Engine:
             png=receipt(note,self.store.profile(c).name)
             lid=uuid.uuid4().hex
             c.execute("INSERT INTO letters VALUES (?,?,?,?,?)",(lid,note.title,png,source,now))
+            self.store.index_note(c,lid,note)
+            if origin:
+                c.execute("INSERT INTO letter_origins VALUES (?,?,?)",(lid,*origin))
             return self.finish(c,key,sig,{"letter":lid,"state":"digital"},now,source)
 
     def manual_print(self,lid):
@@ -222,17 +226,22 @@ class Engine:
                 raise Conflict("小票已保存。请先在启动菜单绑定打印机。")
             return queue(c,self.store,self.driver,lid,"manual",self.clock())
 
-    def resolve_job(self,jid,action):
+    def resolve_job(self,jid,action,expected_attempt=None):
         with self.store.db(True) as c:
             r=c.execute("SELECT * FROM jobs WHERE id=?",(jid,)).fetchone()
             if not r:
                 raise KeyError("找不到任务")
+            saved=c.execute("SELECT attempt FROM print_retries WHERE job=?",(jid,)).fetchone()
+            attempt=saved[0] if saved else 1
+            if expected_attempt is not None and expected_attempt!=attempt:
+                raise Conflict("任务已更新，请查看最新发送状态")
             if action=="confirm" and r["state"] in ("submitted","unknown","confirmed"):
                 state,reason="confirmed","用户已确认看到出纸"
-            elif action=="retry" and r["state"] in ("failed","expired","unknown","submitted"):
+            elif action=="retry" and r["state"] in ("failed","expired","unknown","submitted","confirmed"):
                 if not self.driver.ready or self.driver.target!=r["target"]:
                     raise Conflict("请连接原先绑定的打印机")
-                state,reason="queued","用户确认需要重新发送"
+                c.execute("INSERT OR REPLACE INTO print_retries(job,attempt) VALUES (?,?)",(jid,attempt+1))
+                state,reason="queued","用户请求重新发送"
             else:
                 raise Conflict("任务状态已改变，请刷新")
             c.execute("UPDATE jobs SET state=?,detail=?,updated=?,created=?,source=? WHERE id=?",

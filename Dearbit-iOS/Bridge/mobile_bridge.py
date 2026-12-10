@@ -10,9 +10,9 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 
 ROUTES={
-    "GET": re.compile(r"(?:state|letters/[0-9a-f]{32}/image)"),
-    "POST": re.compile(r"(?:turn|letters/[0-9a-f]{32}/print|jobs/[0-9a-f]{32}/confirm|suggestions/[0-9a-f]{32}/(?:accept|dismiss))"),
-    "PUT": re.compile(r"profile"),
+    "GET": re.compile(r"(?:state|letters/[0-9a-f]{32}/(?:image|source))"),
+    "POST": re.compile(r"(?:turn|letters/(?:compose|distill)|letters/[0-9a-f]{32}/print|jobs/[0-9a-f]{32}/(?:confirm|retry)|suggestions/[0-9a-f]{32}/(?:accept|dismiss))"),
+    "PUT": re.compile(r"(?:profile|letters/[0-9a-f]{32}/archive)"),
 }
 
 
@@ -34,7 +34,8 @@ def bridge(secret, transport=None):
             body.extend(chunk)
         try:
             async with httpx.AsyncClient(transport=transport,trust_env=False,follow_redirects=False,timeout=75) as client:
-                r=await client.request(req.method,"http://127.0.0.1:8765/api/"+path,content=bytes(body),
+                upstream=path+"?full_archive=true" if path=="state" else path
+                r=await client.request(req.method,"http://127.0.0.1:8765/api/"+upstream,content=bytes(body),
                                        headers={"X-MeowBot":"studio","Content-Type":"application/json"})
         except httpx.HTTPError:
             return JSONResponse({"detail":"连接不到此电脑的 MeowBot 工位"},502)

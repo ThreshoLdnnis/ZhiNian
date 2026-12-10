@@ -20,10 +20,19 @@ CREATE TABLE IF NOT EXISTS suggestions(id TEXT PRIMARY KEY, payload TEXT NOT NUL
 CREATE TABLE IF NOT EXISTS pauses(id INTEGER PRIMARY KEY CHECK(id=1), until REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS reminders_due ON reminders(status,due);
 CREATE TABLE IF NOT EXISTS letters(id TEXT PRIMARY KEY, title TEXT NOT NULL, png BLOB NOT NULL, source TEXT NOT NULL, created REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS letter_archive(
+    letter TEXT PRIMARY KEY REFERENCES letters(id), body TEXT NOT NULL DEFAULT '',
+    favorite INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0
+);
+CREATE UNIQUE INDEX IF NOT EXISTS single_pinned ON letter_archive(pinned) WHERE pinned=1;
+CREATE INDEX IF NOT EXISTS letter_date ON letters(created DESC,id DESC);
+CREATE TABLE IF NOT EXISTS letter_origins(letter TEXT PRIMARY KEY REFERENCES letters(id),raw TEXT NOT NULL,seconds INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS message_voice(message INTEGER PRIMARY KEY REFERENCES messages(id),seconds INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, letter TEXT NOT NULL REFERENCES letters(id), state TEXT NOT NULL, source TEXT NOT NULL, detail TEXT NOT NULL, target TEXT NOT NULL, created REAL NOT NULL, updated REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS auto_dispatch_slots(job TEXT PRIMARY KEY REFERENCES jobs(id), slot TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS jobs_pending ON jobs(state,created);
 CREATE UNIQUE INDEX IF NOT EXISTS one_dispatch_per_letter ON jobs(letter);
+CREATE TABLE IF NOT EXISTS print_retries(job TEXT PRIMARY KEY REFERENCES jobs(id), attempt INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS action_log(id INTEGER PRIMARY KEY, event TEXT NOT NULL, action TEXT NOT NULL, outcome TEXT NOT NULL, created REAL NOT NULL);
 """
 
@@ -80,8 +89,10 @@ class Store:
                   (event,action,outcome,time.time() if now is None else now))
 
     @staticmethod
-    def say(c, role, text, source, now):
-        c.execute("INSERT INTO messages(role,text,source,created) VALUES (?,?,?,?)",(role,text,source,now))
+    def say(c, role, text, source, now, voice_seconds=0):
+        inserted=c.execute("INSERT INTO messages(role,text,source,created) VALUES (?,?,?,?)",(role,text,source,now))
+        if voice_seconds:
+            c.execute("INSERT INTO message_voice VALUES (?,?)",(inserted.lastrowid,voice_seconds))
 
     @staticmethod
     def remember(c, text, now):
@@ -89,15 +100,42 @@ class Store:
             raise ValueError("记忆本已满，请先整理旧记忆")
         c.execute("INSERT INTO memories(text,updated) VALUES (?,?) ON CONFLICT(text) DO UPDATE SET updated=excluded.updated", (text,now))
 
-    def state(self):
+    @staticmethod
+    def index_note(c, lid, note):
+        def line(block):
+            if block.kind == "bar":
+                return f"{block.text} {block.value}%"
+            return " ".join(part for part in (block.text, block.right) if part)
+        body = "\n".join(line(block) for block in note.blocks)
+        c.execute("INSERT INTO letter_archive(letter,body) VALUES (?,?)", (lid,body))
+
+    def mark_letter(self, lid, favorite, pinned):
+        if favorite is None and pinned is None:
+            raise ValueError("请选择要更新的标记")
+        with self.db(True) as c:
+            if not c.execute("SELECT 1 FROM letters WHERE id=?", (lid,)).fetchone():
+                raise KeyError("找不到这封信")
+            c.execute("INSERT OR IGNORE INTO letter_archive(letter) VALUES (?)", (lid,))
+            if pinned:
+                c.execute("UPDATE letter_archive SET pinned=0 WHERE pinned=1 AND letter<>?", (lid,))
+            c.execute("UPDATE letter_archive SET favorite=COALESCE(?,favorite), pinned=COALESCE(?,pinned) WHERE letter=?",
+                      (favorite,pinned,lid))
+
+    def state(self, full_archive=False):
         with self.db() as c:
             c.execute("BEGIN")
             def rows(sql):
                 return [dict(row) for row in c.execute(sql)]
             return dict(profile=self.profile(c).model_dump(),
                         pause_until=c.execute("SELECT COALESCE(MAX(until),0) FROM pauses").fetchone()[0],
-                        messages=rows("SELECT * FROM messages ORDER BY id DESC LIMIT 80")[::-1],
+                        messages=rows("SELECT m.*,v.seconds voice_seconds FROM messages m LEFT JOIN message_voice v ON v.message=m.id ORDER BY m.id DESC LIMIT 80")[::-1],
                         memories=rows("SELECT * FROM memories ORDER BY updated DESC,id DESC"),
                         reminders=rows("SELECT * FROM reminders WHERE status='pending' ORDER BY due LIMIT 100"),
                         suggestions=[dict(id=r["id"],**json.loads(r["payload"])) for r in c.execute("SELECT * FROM suggestions WHERE status='pending' ORDER BY rowid DESC LIMIT 20")],
-                        letters=rows("SELECT l.id,l.title,l.source,l.created,j.id job,j.state,j.detail FROM letters l LEFT JOIN jobs j ON j.letter=l.id ORDER BY l.created DESC LIMIT 80"))
+                        letters=[dict(row, favorite=bool(row["favorite"]), pinned=bool(row["pinned"])) for row in rows("""
+                            SELECT l.id,l.title,l.source,l.created,j.id job,j.state,
+                              CASE WHEN j.state='submitted' THEN '打印驱动已接收小票' ELSE j.detail END detail,
+                              COALESCE(pr.attempt,1) attempt, COALESCE(a.body,'') body, a.favorite, a.pinned, o.seconds source_seconds
+                            FROM letters l LEFT JOIN jobs j ON j.letter=l.id
+                            LEFT JOIN letter_origins o ON o.letter=l.id LEFT JOIN print_retries pr ON pr.job=j.id LEFT JOIN letter_archive a ON a.letter=l.id
+                            ORDER BY l.created DESC,l.id DESC""" + ("" if full_archive else " LIMIT 80"))])
